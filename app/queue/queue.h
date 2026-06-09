@@ -2,7 +2,7 @@
  * @brief   Thread-safe queue for GPS packets, using Zephyr's message queue API.
  * The GNSS task puts GPS packets in here.
  * The LTE task takes packets out and sends them over MQTT.
- * Both tasks can run at the same time safely — the queue handles this.
+ * Both tasks can run at the same time safely : the queue handles this.
  *
 */
 
@@ -22,7 +22,7 @@ void queue_init(void);
 
 /* 
  * Called by GNSS task after building a GPS packet.
- * K_NO_WAIT = do not block — if full, return error immediately.
+ * K_NO_WAIT = do not block : if full, return error immediately.
  * The GNSS task will retry after 500ms if the queue is full.
  * Returns 0 if saved, -ENOMEM if queue is full.
 */
@@ -30,13 +30,12 @@ int queue_save_packet(const app_packet_t *packet);
 
 /* 
  * Called by LTE task when it wants to send a packet.
- * how_long_to_wait — K_NO_WAIT to return immediately if empty,
+ * how_long_to_wait : K_NO_WAIT to return immediately if empty,
  *                    K_FOREVER to wait until a packet arrives.
  * Returns 0 if a packet was taken, -EAGAIN if queue is empty.
- * If you use K_FOREVER, this will block until a packet is available
- * If you use K_NO_WAIT, check the return value before using the packet
  */
 int queue_take_packet(app_packet_t *packet, k_timeout_t how_long_to_wait);
+
 
 
 /*
@@ -57,7 +56,7 @@ uint32_t queue_count(void);
 
 /* 
  * Clears all packets from the queue.
- * Use with caution — any unsent GPS data will be lost.
+ * Use with caution : any unsent GPS data will be lost.
  * The LTE task calls this after a successful MQTT publish to ensure old data doesn't build up.
  */
 void queue_clear(void);

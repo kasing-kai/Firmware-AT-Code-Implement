@@ -38,7 +38,7 @@ typedef enum {
  * Structs
  *============================================================================*/
 
-/* Internal modem data — registration, signal, SIM status */
+/* Internal modem data : registration, signal, SIM status */
 struct sim7600_data {
     int  mdm_rssi;
     int  mdm_registration;

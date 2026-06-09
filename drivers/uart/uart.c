@@ -25,7 +25,7 @@ static cmd_entry_t cmd_registry[MAX_CMDS];
 /*==============================================================================
  * Static data
  *============================================================================*/
-/* Shared semaphore — modem.c waits on this after every AT command */
+/* Shared semaphore : modem.c waits on this after every AT command */
 struct k_sem response_sem;
 
 static const struct device *uart_dev;
@@ -50,7 +50,7 @@ static void uart_cb(const struct device *dev, void *user_data)
             rx_buf[rx_len++] = c;
             rx_buf[rx_len]   = '\0';
         } else {
-            /* Buffer overflow — reset and keep reading */
+            /* Buffer overflow : reset and keep reading */
             rx_len = 0;
         }
 

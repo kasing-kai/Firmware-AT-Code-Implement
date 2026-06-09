@@ -1,8 +1,6 @@
 /*
  * modem.c
- * SIM7600 driver - GNSS, LTE, MQTT.
- * All three sub-systems live in this one file, just like the original.
- *
+ * SIM7600 driver - GNSS, LTE, MQTT
  */
 
 #include "modem.h"
@@ -19,7 +17,7 @@
 #include <time.h>
 
 /*==============================================================================
- * GPIO definitions — exact pins from your hardware
+ * GPIO definitions
  *==============================================================================
  */
 static const struct gpio_dt_spec igt_gpio         = { .port = DEVICE_DT_GET(DT_NODELABEL(gpio1)), .pin = 3 };
@@ -58,14 +56,14 @@ static uint8_t             simcard_cimi = 0xFF;
 bool                       cmd_ok_received = false;
 extern bool                cmd_success; /* set by UART callbacks, read by modem.c functions */
 
-/* GNSS */
+// GNSS
 struct simcom_gnss_data gnss_data;
 
-/* MQTT */
+// MQTT
 static bool               is_mqtt_pub_waiting = false;
 static char               net_select[12] = "AT^SNSRAT=7"; /* default 4G */
 
-/* AT command string buffers */
+// AT command string buffers
 static char cmd_url[100];
 static char cmd_user[50];
 static char cmd_pass[50];
@@ -75,14 +73,13 @@ static char cmd_pub_size[100];
 static char cmd_sub[100];
 static uint8_t random_str[20];
 
-/* Semaphores */
+// Semaphores
 K_SEM_DEFINE(mqtt_write_sem,   0, 1);
 K_SEM_DEFINE(mqtt_ready_sem,   0, 1);
 K_SEM_DEFINE(mdm_response_sem, 0, 1);
 
 /*==============================================================================
- * HELPER — NMEA token parser
- * Works exactly like your original get_next_param.
+ * HELPER: NMEA token parser
  *==============================================================================
  */
 static char *get_next_param(char *src, const char *delim, char **saveptr)
@@ -108,20 +105,11 @@ static char *get_next_param(char *src, const char *delim, char **saveptr)
     return start;
 }
 
-/* ===============================================================================
- * HALPER - Timestamp generator
- * Returns a string in the format "dd/mm/yy hh:mm:ss" for the current time.
- *================================================================================
- */
+// check for Leap year
 static uint8_t isLeapYear(int year) {
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
 
-/*==============================================================================
- * to_timestamp
- * 
- *==============================================================================
- */
 static uint32_t to_timestamp(struct tm *utc) 
 {
     if (!utc) return 0;
@@ -159,8 +147,6 @@ static uint32_t to_timestamp(struct tm *utc)
 
 /*==============================================================================
  * convert_to_timestamp
- * utc_time: "HHMMSS"  e.g. "123519"
- * date:     "DDMMYY"  e.g. "010125"
  *==============================================================================
  */
 static uint32_t convert_to_timestamp(char* utc_time, char* date){
@@ -187,7 +173,7 @@ static uint32_t convert_to_timestamp(char* utc_time, char* date){
 
 
 /*==============================================================================
- * HELPER — Parse $GPRMC sentence
+ * HELPER : Parse $GPRMC sentence
  *==============================================================================
  */
 int parse_gps_data(char *input, struct simcom_gnss_data *out)
@@ -281,7 +267,7 @@ int parse_gps_data(char *input, struct simcom_gnss_data *out)
 }
 
 /*==============================================================================
- * UART CALLBACKS — called from UART ISR when a registered prefix is matched.
+ * UART CALLBACKS : called from UART ISR when a registered prefix is matched.
  * Each one stores its data then gives a semaphore so the waiting task unblocks.
  *==============================================================================
  */
@@ -300,18 +286,16 @@ static void cmd_error_callback(const char *cmd, const char *args)
     cmd_ok_received = false;
 }
 
-/* $GPRMC — primary GNSS sentence used for position */
+/* $GPRMC : primary GNSS sentence used for position */
 static void gprmc_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) {
         return;
     }
 
-    /* Ignore unsolicited continuous NMEA spam */
     if (!gprmc_waiting) {
         return;
     }
-
     gprmc_waiting = false;
 
     char buffer[128];
@@ -337,7 +321,7 @@ static void gprmc_callback(const char *cmd, const char *args)
     }
 }
 
-/* +CEREG — LTE network registration status */
+/* +CEREG : LTE network registration status */
 static void cmd_cereg_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -351,7 +335,7 @@ static void cmd_cereg_callback(const char *cmd, const char *args)
     cmd_ok_received = true;
 }
 
-/* +CGATT — GPRS attach status */
+/* +CGATT : GPRS attach status */
 static void cmd_cgatt_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -362,7 +346,7 @@ static void cmd_cgatt_callback(const char *cmd, const char *args)
     cmd_ok_received = true;
 }
 
-/* +CPIN — SIM card PIN status */
+/* +CPIN : SIM card PIN status */
 static void cmd_cpin_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -375,7 +359,7 @@ static void cmd_cpin_callback(const char *cmd, const char *args)
     cmd_success = true;
 }
 
-/* CIMI — first two digits identify the operator */
+/* CIMI : first two digits identify the operator */
 static void cmd_cimi_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -393,7 +377,7 @@ static void cmd_cimi_callback(const char *cmd, const char *args)
     cmd_ok_received = true;
 }
 
-/* +CSQ — signal quality → convert to dBm */
+/* +CSQ : signal quality → convert to dBm */
 static void cmd_csq_callback(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -428,7 +412,7 @@ static void cmd_csq_callback(const char *cmd, const char *args)
     cmd_success = true;
 }
 
-/* ^SIS — MQTT connection and publish status notifications */
+/* ^SIS: MQTT connection and publish status notifications */
 static void cmd_mqtt_notify(const char *cmd, const char *args)
 {
     if (!cmd || !args) return;
@@ -440,8 +424,8 @@ static void cmd_mqtt_notify(const char *cmd, const char *args)
     DEBUG("^SIS: %s\n", args);
 
     char *saveptr;
-    get_next_param(buffer, ",", &saveptr);                    /* ignore srvProfileId */
-    get_next_param(NULL,   ",", &saveptr);                    /* ignore urcCause     */
+    get_next_param(buffer, ",", &saveptr);       /* ignore srvProfileId */
+    get_next_param(NULL,   ",", &saveptr);      /* ignore urcCause     */
     char *info_code_str = get_next_param(NULL, ",", &saveptr);/* urcInfoCode  */
 
     if (!info_code_str) {
@@ -452,32 +436,27 @@ static void cmd_mqtt_notify(const char *cmd, const char *args)
     int code = atoi(info_code_str);
     DEBUG("^SIS code: %d\n", code);
 
-    if (code == 8800) {
-        /* TCP connected — do nothing, wait for 2500 */
+    if(code == 8800){
         DEBUG("MQTT TCP connected, waiting for MQTT handshake\n");
 
-    } else if (code == 2500) {
-        /* MQTT connection accepted by broker */
+    } else if(code == 2500){
         DEBUG("MQTT connection accepted\n");
         k_sem_give(&response_sem);
-        k_sem_give(&mdm_response_sem);   /* unblocks mdm_open_mqtt */
+        k_sem_give(&mdm_response_sem);
 
     } else if (code == 3520) {
-        /* QoS1 publish acknowledged by broker */
         DEBUG("MQTT publish acknowledged\n");
         k_sem_give(&response_sem);
-        k_sem_give(&mdm_response_sem);   /* unblocks mdm_publish_mqtt */
+        k_sem_give(&mdm_response_sem);
 
     } else {
-        /* Error or unknown — do not give mdm_response_sem */
         DEBUG("^SIS error code: %d\n", code);
         k_sem_give(&response_sem);
     }
 }
 
 /*
- * ^SISW — write-ready / publish-ack notification.
- * "1,1" means modem is ready to receive the payload bytes.
+ * ^SISW : write-ready / publish-ack notification.
  */
 static void cmd_sisw_notify(const char *cmd, const char *args)
 {
@@ -501,7 +480,7 @@ static void cmd_sisw_notify(const char *cmd, const char *args)
 }
 
 /*==============================================================================
- * HELPER — query RSSI once
+ * HELPER : query RSSI once
  *==============================================================================
  */
 static void modem_rssi_query(void)
@@ -510,7 +489,7 @@ static void modem_rssi_query(void)
 }
 
 /*==============================================================================
- * HELPER — APN + PDP context activation
+ * HELPER : APN + PDP context activation
  * Selects APN by CIMI prefix, waits for CGATT=1 and CEREG 1/2/4/5.
  *==============================================================================
  */
@@ -632,7 +611,7 @@ int modem_power(void)
     uart_register_cmd("^SIS: ",    cmd_mqtt_notify);
     uart_register_cmd("^SISW: ",   cmd_sisw_notify);
 
-    /* Handshake — keep sending AT until the modem responds */
+    /* Handshake : keep sending AT until the modem responds */
     int counter = 0;
     while(uart_send_cmd("AT", K_SECONDS(8)) == false){
         DEBUG("Modem not responding, retry [%d]\n", counter++);
@@ -647,7 +626,7 @@ int modem_power(void)
 }
 
 /*==============================================================================
- * LTE — initialise network connection
+ * LTE : initialise network connection
  *==============================================================================
  */
 int mdm_lte_init(uint8_t net_mode)
@@ -710,7 +689,7 @@ int mdm_lte_init(uint8_t net_mode)
 }
 
 /*==============================================================================
- * MQTT — open connection to broker
+ * MQTT : open connection to broker
  *==============================================================================
  */
 int mdm_open_mqtt(const struct simcom_mqtt_param *mqtt_param)
@@ -765,7 +744,7 @@ int mdm_open_mqtt(const struct simcom_mqtt_param *mqtt_param)
         return -1;
     }
 
-    /* Open MQTT connection — modem connects to broker */
+    /* Open MQTT connection : modem connects to broker */
     ret = uart_send_cmd("AT^SISO=1,2", K_SECONDS(10));
     if (!ret) {
         DEBUG("MQTT open failed\n");
@@ -787,7 +766,7 @@ int mdm_open_mqtt(const struct simcom_mqtt_param *mqtt_param)
 }
 
 /*==============================================================================
- * MQTT — publish one message
+ * MQTT : publish one message
  *==============================================================================
  */
 int mdm_publish_mqtt(uint8_t qos, const char *topic, const char *message)
@@ -854,7 +833,7 @@ int mdm_publish_mqtt(uint8_t qos, const char *topic, const char *message)
 }
 
 /*==============================================================================
- * MQTT — subscribe to a topic
+ * MQTT : subscribe to a topic
  *==============================================================================
  */
 int mdm_subscribe_mqtt(const char *topic, uint8_t qos)
@@ -881,7 +860,7 @@ int mdm_subscribe_mqtt(const char *topic, uint8_t qos)
 }
 
 /*==============================================================================
- * MQTT — close connection
+ * MQTT : close connection
  *==============================================================================
  */
 int mdm_close_mqtt(void)
@@ -897,7 +876,7 @@ int mdm_close_mqtt(void)
 }
 
 /*==============================================================================
- * GNSS — enable antenna + NMEA output
+ * GNSS : enable antenna
  *==============================================================================
  */
 int mdm_open_gnss(void)
@@ -922,9 +901,8 @@ int mdm_open_gnss(void)
 }
 
 /*==============================================================================
- * GNSS — query last fix
+ * GNSS : query last fix
  * Sends "Nmea/Output=Last" then copies the globally-filled gnss_data
- * (populated by gprmc_callback) into the caller's struct.
  *==============================================================================
  */
 int mdm_query_gnss_data(struct simcom_gnss_data *data)
@@ -964,7 +942,7 @@ int mdm_query_gnss_data(struct simcom_gnss_data *data)
 } 
 
 /*==============================================================================
- * GNSS — disable engine
+ * GNSS : disable engine
  *==============================================================================
  */
 int mdm_close_gnss(void)

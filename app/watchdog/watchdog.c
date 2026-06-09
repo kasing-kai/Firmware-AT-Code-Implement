@@ -35,14 +35,14 @@ void watchdog_init(void)
         .window.max     = WDT_TIMEOUT_MS,      /* must feed within 60 seconds */
     };
 
-    /* Install timeout — returns channel id */
+    /* Install timeout : returns channel id */
     wdt_channel_id = wdt_install_timeout(wdt_dev, &wdt_config);
     if (wdt_channel_id < 0) {
         DEBUG("[WATCHDOG] Failed to install timeout: %d\n", wdt_channel_id);
         return;
     }
 
-    /* Start the watchdog — cannot be stopped after this */
+    /* Start the watchdog : cannot be stopped after this */
     int ret = wdt_setup(wdt_dev, WDT_OPT_PAUSE_HALTED_BY_DBG);
     if (ret < 0) {
         DEBUG("[WATCHDOG] Failed to start: %d\n", ret);
@@ -55,7 +55,7 @@ void watchdog_init(void)
 
 /*==============================================================================
  * watchdog_kick
- * Feed the watchdog — resets the 60-second countdown.
+ * Feed the watchdog : resets the 60-second countdown.
  * Call every time a state machine changes state.
  *============================================================================*/
 void watchdog_kick(void)

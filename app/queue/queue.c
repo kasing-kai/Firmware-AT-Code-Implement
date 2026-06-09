@@ -4,8 +4,8 @@
 
 /*==============================================================================
  * Internal storage
- * packet_buffer  — raw memory, holds up to QUEUE_MAX_PACKETS packets
- * packet_queue   — Zephyr manages packet_buffer as a ring buffer
+ * packet_buffer  : raw memory, holds up to QUEUE_MAX_PACKETS packets
+ * packet_queue   : Zephyr manages packet_buffer as a ring buffer
  *============================================================================*/
 static app_packet_t  packet_buffer[QUEUE_MAX_PACKETS];
 static struct k_msgq packet_queue;
@@ -27,7 +27,7 @@ void queue_init(void)
 /*==============================================================================
  * queue_save_packet
  * Called by GNSS task after building a GPS packet.
- * K_NO_WAIT = do not block — if full, return error immediately.
+ * K_NO_WAIT = do not block : if full, return error immediately.
  * The GNSS task will retry after 500ms if the queue is full.
  *============================================================================*/
 int queue_save_packet(const app_packet_t *packet)
@@ -43,7 +43,7 @@ int queue_save_packet(const app_packet_t *packet)
 /*==============================================================================
  * queue_take_packet
  * Called by LTE task when it wants to send a packet.
- * how_long_to_wait — K_NO_WAIT to return immediately if empty,
+ * how_long_to_wait : K_NO_WAIT to return immediately if empty,
  *                    K_FOREVER to wait until a packet arrives.
  *============================================================================*/
 int queue_take_packet(app_packet_t *packet, k_timeout_t how_long_to_wait)
@@ -88,6 +88,6 @@ uint32_t queue_count(void)
  *============================================================================*/
 void queue_clear(void)
 {
-    // tell Zephyr to clear the queue — it just resets the pointers, does not zero the memory
+    // tell Zephyr to clear the queue : it just resets the pointers, does not zero the memory
     k_msgq_purge(&packet_queue);
 }

@@ -49,9 +49,9 @@ Section Headers:
   [25] k_sem_area        PROGBITS        20001370 0103a8 000040 00  WA  0   0  4
   [26] .comment          PROGBITS        00000000 0103ec 000040 01  MS  0   0  1
   [27] .debug_aranges    PROGBITS        00000000 010430 001ee8 00      0   0  8
-  [28] .debug_info       PROGBITS        00000000 012318 0916b8 00      0   0  1
-  [29] .debug_abbrev     PROGBITS        00000000 0a39d0 013d3f 00      0   0  1
-  [30] .debug_line       PROGBITS        00000000 0b770f 031494 00      0   0  1
+  [28] .debug_info       PROGBITS        00000000 012318 0916b7 00      0   0  1
+  [29] .debug_abbrev     PROGBITS        00000000 0a39cf 013d3f 00      0   0  1
+  [30] .debug_line       PROGBITS        00000000 0b770e 031495 00      0   0  1
   [31] .debug_frame      PROGBITS        00000000 0e8ba4 005280 00      0   0  4
   [32] .debug_str        PROGBITS        00000000 0ede24 00fbc2 01  MS  0   0  1
   [33] .debug_loc        PROGBITS        00000000 0fd9e6 0313ca 00      0   0  1

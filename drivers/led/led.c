@@ -2,7 +2,7 @@
 #include "debug.h"
 #include <zephyr/drivers/gpio.h>
 
-/* GPIO pins — from your hardware */
+/* GPIO pins  */
 const struct gpio_dt_spec led_green = {
     .port = DEVICE_DT_GET(DT_NODELABEL(gpio0)), .pin = 28
 };

@@ -1,7 +1,7 @@
 /*
  * lte_task.c
  *
- * This task connects to the 4G network, connects to the MQTT broker,
+ * This task connects to the 4G/3G/2G network, connects to the MQTT broker,
  * then takes GPS packets from the queue and publishes them.
  *
  */
@@ -18,7 +18,8 @@
 
 /*==============================================================================
  * Thread settings
- *============================================================================*/
+ *==============================================================================
+ */
 #define LTE_THREAD_STACK_SIZE   3072
 #define LTE_THREAD_PRIORITY     5
 
@@ -28,14 +29,15 @@ static struct k_thread lte_thread;
 /*==============================================================================
  * Event queue for this task
  * ctrl_task sends LTE_EVENT_START here to begin.
- *============================================================================*/
+ *==============================================================================
+ */
 K_MSGQ_DEFINE(lte_event_queue,
               sizeof(lte_event_t),
               19,    /* hold up to 19 events at once */
               4);   /* 4-byte alignment            */
 
 /*==============================================================================
- * MQTT broker connection details — from ctrl_task.h
+ * MQTT broker connection details : from ctrl_task.h
  *============================================================================*/
 static const struct simcom_mqtt_param broker_settings = {
     .url      = MQTT_BROKER_URL,
@@ -80,7 +82,7 @@ static void reconnect_timer_fired(struct k_timer *timer)
 
 /*==============================================================================
  * start_reconnect_timer
- * Helper — start the 5-second retry timer.
+ * Helper : start the 5-second retry timer.
  * Called whenever MQTT disconnects or fails to connect.
  *============================================================================*/
 static void start_reconnect_timer(void)
@@ -101,7 +103,7 @@ static void lte_handle_event(lte_event_t event)
     switch (current_state) {
 
     
-    /* STATE 1 : IDLE — doing nothing, waiting for ctrl_task to say start */
+    /* STATE 1 : IDLE : doing nothing, waiting for ctrl_task to say start */
     case LTE_ST_IDLE:
         DEBUG("[LTE] State: IDLE, Event: %d\n", event);
 
@@ -127,7 +129,7 @@ static void lte_handle_event(lte_event_t event)
         break;
 
     
-    /* STATE 2 : POWER_UP — modem is turning on (already done by ctrl_task) */
+    /* STATE 2 : POWER_UP : modem is turning on (already done by ctrl_task) */
     case LTE_ST_POWER_UP:
         DEBUG("[LTE] State: POWER_UP, Event: %d\n", event);
 
@@ -153,7 +155,6 @@ static void lte_handle_event(lte_event_t event)
                 break;
 
             case LTE_EVT_SUSPEND:
-                // state_before_suspend = current_state;
                 current_state = LTE_ST_SUSPENDED;
                 watchdog_kick();
                 break;
@@ -163,8 +164,7 @@ static void lte_handle_event(lte_event_t event)
         }
         break;
     
-    /* STATE 3 : CONNECTING_LTE — registering to the 4G/3G/2G network */
-    // mdm_lte_init() handles all the waiting for CEREG internally.
+    /* STATE 3 : CONNECTING_LTE : registering to the 4G/3G/2G network */
     case LTE_ST_CONNECTING_LTE:
         DEBUG("[LTE] State: CONNECTING_LTE, Event: %d\n", event);
 
@@ -183,13 +183,13 @@ static void lte_handle_event(lte_event_t event)
                 break;
 
             case LTE_EVT_FAILED:
-                /* LTE registration failed — wait 5 seconds, try again */
+                /* LTE registration failed : wait 5 seconds, try again */
                 DEBUG("[LTE] Registration failed, retrying in 5s\n");
                 start_reconnect_timer();
                 break;
 
             case LTE_EVT_MQTT_RECONNECT:
-                /* Timer fired — retry LTE */
+                /* Timer fired : retry LTE */
                 result = mdm_lte_init(MODE_4G);
                 if (result == 0) {
                     send_event_to_self(LTE_EVT_LTE_CONNECTED);
@@ -220,7 +220,7 @@ static void lte_handle_event(lte_event_t event)
         break;
 
    
-    /* STATE 4 : CONNECTING_MQTT — connecting to the MQTT broker */ 
+    /* STATE 4 : CONNECTING_MQTT : connecting to the MQTT broker */ 
     case LTE_ST_CONNECTING_MQTT:
         DEBUG("[LTE] State: CONNECTING_MQTT, Event: %d\n", event);
 
@@ -246,14 +246,14 @@ static void lte_handle_event(lte_event_t event)
 
             case LTE_EVT_MQTT_FAILED:
             case LTE_EVT_MQTT_TIMEOUT:
-                /* Connection refused or timed out — wait 5s, try again */
+                /* Connection refused or timed out : wait 5s, try again */
                 DEBUG("[LTE] MQTT connect failed, retrying in 5s\n");
                 led_red_update(true);
                 start_reconnect_timer(); // after 5s timer will fire
                 break;
 
             case LTE_EVT_MQTT_RECONNECT:
-                /* Timer fired — retry MQTT connect */
+                /* Timer fired : retry MQTT connect */
                 DEBUG("[LTE] Retrying MQTT connection\n");
                 result = mdm_open_mqtt(&broker_settings);
                 if (result == 0) {
@@ -287,7 +287,7 @@ static void lte_handle_event(lte_event_t event)
         break;
 
     
-    /* STATE 5 : MQTT_CONNECTED — connected to broker, watching the queue for packets to send */  
+    /* STATE 5 : MQTT_CONNECTED : connected to broker, watching the queue for packets to send */  
     case LTE_ST_MQTT_CONNECTED:
         DEBUG("[LTE] State: MQTT_CONNECTED, Event: %d\n", event);   
 
@@ -299,7 +299,7 @@ static void lte_handle_event(lte_event_t event)
                 int take_result = queue_take_packet(&packet_to_send, K_NO_WAIT);
 
                 if (take_result != 0) {
-                    /* Queue is empty — go back to waiting */
+                    /* Queue is empty : go back to waiting */
                     DEBUG("[LTE] Queue empty, waiting for GPS data\n");
                     break;
                 }
@@ -373,7 +373,7 @@ static void lte_handle_event(lte_event_t event)
         break;
 
     
-    /* STATE 6 : PUBLISHING — one packet is being sent right now */
+    /* STATE 6 : PUBLISHING : one packet is being sent right now */
     case LTE_ST_PUBLISHING:
         DEBUG("[LTE] State: PUBLISHING, Event: %d\n", event);
 
@@ -392,7 +392,7 @@ static void lte_handle_event(lte_event_t event)
 
             case LTE_EVT_DRAIN_QUEUE:
                 /* This event can come while we're still publishing the previous packet.
-                * Just ignore it — when the current publish finishes, we'll check the queue again. */
+                * Just ignore it : when the current publish finishes, we'll check the queue again. */
                 break;
 
             case LTE_EVT_MQTT_LOST:
@@ -418,14 +418,14 @@ static void lte_handle_event(lte_event_t event)
         break;
 
     
-    /* STATE 7 : DISCONNECTED — broker connection dropped, waiting for 5-second timer */
+    /* STATE 7 : DISCONNECTED : broker connection dropped, waiting for 5-second timer */
     case LTE_ST_DISCONNECTED:
         DEBUG("[LTE] State: DISCONNECTED, Event: %d\n", event);
 
         switch (event) {
 
             case LTE_EVT_MQTT_RECONNECT:
-                /* 5 seconds passed — try reconnecting to broker */
+                /* 5 seconds passed : try reconnecting to broker */
                 DEBUG("[LTE] Trying to reconnect to broker\n");
                 current_state = LTE_ST_CONNECTING_MQTT;
                 watchdog_kick();
@@ -460,14 +460,14 @@ static void lte_handle_event(lte_event_t event)
         }
         break;
 
-    /* STATE 8 : SUSPENDED — waiting to be resumed */
+    /* STATE 8 : SUSPENDED : waiting to be resumed */
     case LTE_ST_SUSPENDED:
         DEBUG("[LTE] State: SUSPENDED, Event: %d\n", event);
 
         switch (event) {
 
             case LTE_EVT_RESUME:
-                /* Wake up — restart from LTE connection */
+                /* Wake up : restart from LTE connection */
                 DEBUG("[LTE] Waking up from suspend\n");
                 current_state = LTE_ST_CONNECTING_LTE;
                 watchdog_kick();
@@ -493,7 +493,7 @@ static void lte_handle_event(lte_event_t event)
 
 /*==============================================================================
  * lte_thread_main
- * The thread loop — sleeps until an event arrives, then handles it.
+ * The thread loop : sleeps until an event arrives, then handles it.
  *============================================================================*/
 static void lte_thread_main(void *arg1, void *arg2, void *arg3)
 {

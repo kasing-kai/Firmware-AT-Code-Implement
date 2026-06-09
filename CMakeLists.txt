@@ -9,17 +9,17 @@ project(ASSET_TRACKING)
 # ==============================================================================
 
 target_sources(app PRIVATE
-    # Entry point — only calls ctrl_task_start()
+    # Entry point : only calls ctrl_task_start()
     src/main.c
 
-    # Application layer — state machines + shared utilities
+    # Application layer : state machines + shared utilities
     app/ctrl_task/ctrl_task.c
     app/gnss_task.c
     app/lte_task.c
     app/queue/queue.c
     app/watchdog/watchdog.c
 
-    # Driver layer — hardware only, no state machine logic
+    # Driver layer : hardware only, no state machine logic
     drivers/uart/uart.c
     drivers/led/led.c
     drivers/debug/debug.c
