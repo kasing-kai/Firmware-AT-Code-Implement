@@ -1,0 +1,13 @@
+# Target labels
+ AT_v01.2
+# Source files and their labels
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2-complete.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-build.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-configure.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-download.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-install.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-mkdir.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-patch.rule
+C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-update.rule

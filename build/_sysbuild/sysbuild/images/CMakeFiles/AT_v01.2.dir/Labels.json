@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/CMakeFiles/AT_v01.2-complete.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-build.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-configure.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-download.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-install.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-mkdir.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-patch.rule"
+		},
+		{
+			"file" : "C:/ncs/v3.0.1/AT_v01.2/build/_sysbuild/sysbuild/images/AT_v01.2-prefix/src/AT_v01.2-stamp/AT_v01.2-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"AT_v01.2"
+		],
+		"name" : "AT_v01.2"
+	}
+}

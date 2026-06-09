@@ -1,0 +1,7 @@
+default: AT_v01.2
+build_dir: C:/ncs/v3.0.1/AT_v01.2/build
+domains:
+  - name: AT_v01.2
+    build_dir: C:/ncs/v3.0.1/AT_v01.2/build/AT_v01.2
+flash_order:
+  - AT_v01.2
